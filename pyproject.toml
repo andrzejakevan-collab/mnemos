@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tridossier"
+version = "0.2.0"
+description = "Tri, indexation et recherche intelligente de dossiers locaux."
+requires-python = ">=3.10"
+dependencies = [
+  "pypdf",
+  "python-docx",
+  "Pillow",
+  "requests",
+  "watchdog",
+]
+
+[project.scripts]
+tridossier = "tridossier.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tridossier*"]

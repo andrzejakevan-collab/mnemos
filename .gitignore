@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+tridossier.db
+*.db-wal
+*.db-shm
