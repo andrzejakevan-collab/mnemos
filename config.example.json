@@ -1,0 +1,13 @@
+{
+  "watch_roots": [
+    "C:/Users/VotreNom/Documents",
+    "C:/Users/VotreNom/Desktop",
+    "C:/Users/VotreNom/Downloads",
+    "C:/Users/VotreNom/Pictures"
+  ],
+  "db_path": "C:/Users/VotreNom/AppData/Roaming/TriDossier/tridossier.db",
+  "ai_enabled": false,
+  "ai_endpoint": "http://127.0.0.1:11434",
+  "ai_text_model": "qwen2.5:3b-instruct",
+  "ai_vision_model": "moondream"
+}

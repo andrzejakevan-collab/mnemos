@@ -9,10 +9,12 @@ from pathlib import Path
 from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
-from tridossier.config import AppConfig, _default_app_dir
+from tridossier.config import AppConfig, default_app_dir
 from tridossier.file_types import should_skip_path
 from tridossier.indexer import index_folder, index_single_file
 from tridossier.logging_utils import setup_logger
+from tridossier.paths import process_is_alive
+from tridossier.service import daemon_lock_path, daemon_pid_path
 
 
 class _AutoIndexHandler(FileSystemEventHandler):
@@ -72,16 +74,11 @@ class _AutoIndexHandler(FileSystemEventHandler):
                 self._timers.pop(key, None)
 
 
-def _pid_file() -> Path:
-    return _default_app_dir() / "daemon.pid"
-
-
 def _acquire_single_instance() -> bool:
-    pid_path = _pid_file()
+    pid_path = daemon_pid_path()
+    lock_path = daemon_lock_path()
     pid_path.parent.mkdir(parents=True, exist_ok=True)
-    lock_path = pid_path.with_suffix(".lock")
 
-    # Verrou fichier exclusif pour eviter les doubles demarrages.
     try:
         fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
         os.write(fd, str(os.getpid()).encode("ascii"))
@@ -89,12 +86,7 @@ def _acquire_single_instance() -> bool:
     except FileExistsError:
         try:
             old_pid = int(lock_path.read_text(encoding="utf-8").strip())
-            import ctypes
-
-            kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
-            handle = kernel32.OpenProcess(0x1000, False, old_pid)
-            if handle:
-                kernel32.CloseHandle(handle)
+            if process_is_alive(old_pid):
                 return False
             lock_path.unlink(missing_ok=True)
             fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
@@ -119,7 +111,7 @@ def _acquire_single_instance() -> bool:
 
 
 def run_daemon(config: AppConfig, do_initial_scan: bool = False) -> None:
-    log_path = _default_app_dir() / "daemon.log"
+    log_path = default_app_dir() / "daemon.log"
     logger = setup_logger("tridossier.daemon", log_path=log_path)
 
     if not _acquire_single_instance():

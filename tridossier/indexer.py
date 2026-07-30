@@ -175,7 +175,7 @@ def index_single_file(
     ai_enabled: bool = False,
     ai_endpoint: str = "http://127.0.0.1:11434",
     ai_text_model: str = "qwen2.5:3b-instruct",
-    ai_vision_model: str = "llava:7b",
+    ai_vision_model: str = "moondream",
 ) -> None:
     file_path = file_path.resolve()
     if should_skip_path(file_path):
@@ -206,7 +206,7 @@ def index_folder(
     ai_enabled: bool = False,
     ai_endpoint: str = "http://127.0.0.1:11434",
     ai_text_model: str = "qwen2.5:3b-instruct",
-    ai_vision_model: str = "llava:7b",
+    ai_vision_model: str = "moondream",
     progress_every: int = 200,
 ) -> dict[str, int]:
     root = root.resolve()
@@ -301,7 +301,7 @@ def enrich_ai_summaries(
     db_path: Path,
     ai_endpoint: str = "http://127.0.0.1:11434",
     ai_text_model: str = "qwen2.5:3b-instruct",
-    ai_vision_model: str = "llava:7b",
+    ai_vision_model: str = "moondream",
     limit: int = 50,
     categories: list[str] | None = None,
 ) -> dict[str, int]:

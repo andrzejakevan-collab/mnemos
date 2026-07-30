@@ -1,7 +1,30 @@
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 *.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local runtime data
 tridossier.db
+*.db
 *.db-wal
 *.db-shm
+daemon.pid
+daemon.lock
+daemon.log
+
+# Editor / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

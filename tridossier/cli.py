@@ -3,12 +3,13 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from tridossier.config import AppConfig, default_config_path
+from tridossier.config import AppConfig, default_config_path, default_db_path
 from tridossier.daemon import run_daemon
 from tridossier.indexer import index_folder
 from tridossier.organizer import organize_folder
 from tridossier.search import search_documents
 from tridossier.search_ui import launch_search_ui
+from tridossier.service import stop_daemon
 from tridossier.status import print_status
 from tridossier.windows_setup import create_windows_launchers, install_clean_windows
 
@@ -63,7 +64,10 @@ def _cmd_search(args: argparse.Namespace) -> None:
 
 
 def _safe_console(text: str) -> str:
-    return text.encode("cp1252", errors="replace").decode("cp1252")
+    import sys
+
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    return text.encode(encoding, errors="replace").decode(encoding)
 
 
 def _load_config_or_exit(config_path: str | None) -> AppConfig:
@@ -79,6 +83,11 @@ def _cmd_search_ui(args: argparse.Namespace) -> None:
 def _cmd_daemon(args: argparse.Namespace) -> None:
     cfg = _load_config_or_exit(args.config)
     run_daemon(cfg, do_initial_scan=args.initial_scan)
+
+
+def _cmd_stop(args: argparse.Namespace) -> None:
+    result = stop_daemon()
+    print(result["message"])
 
 
 def _cmd_reindex(args: argparse.Namespace) -> None:
@@ -218,6 +227,7 @@ def _cmd_install_clean(args: argparse.Namespace) -> None:
     print(f" - Auto-demarrage: {output['startup_launcher']}")
     print(f" - Recherche (bureau): {output['desktop_search_launcher']}")
     print(f" - Reindex (bureau): {output['desktop_reindex_launcher']}")
+    print(f" - Pause (bureau): {output['desktop_stop_launcher']}")
     print(f" - Fichiers internes: {output['bin_dir']}")
 
 
@@ -240,7 +250,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_index = sub.add_parser("index", help="Indexe le contenu des fichiers.")
     p_index.add_argument("--root", required=True, help="Dossier racine a indexer.")
-    p_index.add_argument("--db", default="tridossier.db", help="Chemin vers la base SQLite.")
+    p_index.add_argument(
+        "--db",
+        default=str(default_db_path()),
+        help="Chemin vers la base SQLite.",
+    )
     p_index.add_argument("--ai", action="store_true", help="Active les resumes IA locaux via Ollama.")
     p_index.add_argument("--ai-endpoint", default="http://127.0.0.1:11434", help="URL locale Ollama.")
     p_index.add_argument(
@@ -250,13 +264,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_index.add_argument(
         "--ai-vision-model",
-        default="llava:7b",
+        default="moondream",
         help="Modele local vision pour decrire les images.",
     )
     p_index.set_defaults(func=_cmd_index)
 
     p_search = sub.add_parser("search", help="Recherche des documents pertinents.")
-    p_search.add_argument("--db", default="tridossier.db", help="Chemin vers la base SQLite.")
+    p_search.add_argument(
+        "--db",
+        default=str(default_db_path()),
+        help="Chemin vers la base SQLite.",
+    )
     p_search.add_argument("--query", required=True, help="Requete en langage naturel.")
     p_search.add_argument("--limit", type=int, default=10, help="Nombre max de resultats.")
     p_search.set_defaults(func=_cmd_search)
@@ -273,6 +291,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Lance un scan complet au demarrage du daemon.",
     )
     p_daemon.set_defaults(func=_cmd_daemon)
+
+    p_stop = sub.add_parser("stop", help="Met en pause / arrete le daemon TriDossier.")
+    p_stop.set_defaults(func=_cmd_stop)
 
     p_reindex = sub.add_parser("reindex", help="Reindexe tous les dossiers de la configuration.")
     p_reindex.add_argument("--config", default=None, help="Chemin vers le fichier de configuration.")

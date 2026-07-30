@@ -1,16 +1,11 @@
 from __future__ import annotations
 
-import os
-import subprocess
 import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox, ttk
 
+from tridossier.paths import open_containing_folder, open_path
 from tridossier.search import search_documents
-
-
-def _open_file(path: str) -> None:
-    os.startfile(path)  # type: ignore[attr-defined]
 
 
 class SearchApp:
@@ -19,7 +14,7 @@ class SearchApp:
         self.db_path = db_path
         self.results: list[dict] = []
 
-        root.title("TriDossier")
+        root.title("Mnemos")
         root.geometry("980x620")
         root.minsize(720, 480)
 
@@ -27,7 +22,7 @@ class SearchApp:
         frame_top = ttk.Frame(root, padding=14)
         frame_top.pack(fill=tk.X)
 
-        ttk.Label(frame_top, text="TriDossier", font=("Segoe UI", 16, "bold")).pack(anchor=tk.W)
+        ttk.Label(frame_top, text="Mnemos", font=("Segoe UI", 16, "bold")).pack(anchor=tk.W)
         ttk.Label(frame_top, text="Que cherches-tu ?").pack(anchor=tk.W, pady=(8, 0))
 
         entry = ttk.Entry(frame_top, textvariable=self.query_var, font=("Segoe UI", 11))
@@ -134,14 +129,13 @@ class SearchApp:
         if not Path(result["path"]).exists():
             messagebox.showwarning("Introuvable", "Ce fichier n'existe plus sur le disque.")
             return
-        _open_file(result["path"])
+        open_path(result["path"])
 
     def open_parent_folder(self) -> None:
         result = self._selected_result()
         if result is None:
             return
-        parent = Path(result["path"]).parent
-        subprocess.Popen(["explorer", str(parent)])
+        open_containing_folder(result["path"])
 
 
 def launch_search_ui(db_path: Path) -> None:

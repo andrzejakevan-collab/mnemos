@@ -4,9 +4,40 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tridossier"
-version = "0.2.0"
-description = "Tri, indexation et recherche intelligente de dossiers locaux."
+version = "0.3.0"
+description = "Mnemos — local personal search for documents and photos, with optional Ollama AI summaries."
+readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Mnemos contributors" }
+]
+keywords = [
+  "mnemos",
+  "search",
+  "indexing",
+  "files",
+  "documents",
+  "photos",
+  "ollama",
+  "desktop",
+  "fts5",
+  "local-first",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Environment :: Win32 (MS Windows)",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Desktop Environment :: File Managers",
+]
 dependencies = [
   "pypdf",
   "python-docx",
@@ -15,8 +46,14 @@ dependencies = [
   "watchdog",
 ]
 
+[project.urls]
+Homepage = "https://github.com/andrzejakevan-collab/mnemos"
+Issues = "https://github.com/andrzejakevan-collab/mnemos/issues"
+Documentation = "https://github.com/andrzejakevan-collab/mnemos#readme"
+
 [project.scripts]
 tridossier = "tridossier.cli:main"
+mnemos = "tridossier.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["tridossier*"]

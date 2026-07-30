@@ -5,11 +5,17 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from tridossier.paths import default_watch_roots, is_windows
+
 
 def default_app_dir() -> Path:
-    appdata = os.environ.get("APPDATA")
-    if appdata:
-        return Path(appdata) / "TriDossier"
+    if is_windows():
+        appdata = os.environ.get("APPDATA")
+        if appdata:
+            return Path(appdata) / "TriDossier"
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    if xdg:
+        return Path(xdg) / "tridossier"
     return Path.home() / ".tridossier"
 
 
@@ -36,9 +42,7 @@ class AppConfig:
 
     @classmethod
     def default(cls) -> "AppConfig":
-        home = Path.home()
-        default_roots = [home / "Documents", home / "Desktop", home / "Downloads", home / "Pictures"]
-        watch_roots = [str(p) for p in default_roots if p.exists()]
+        watch_roots = [str(p) for p in default_watch_roots()]
         return cls(
             watch_roots=watch_roots,
             db_path=str(default_db_path()),
@@ -63,7 +67,7 @@ class AppConfig:
             ai_enabled=bool(data.get("ai_enabled", False)),
             ai_endpoint=data.get("ai_endpoint", "http://127.0.0.1:11434"),
             ai_text_model=data.get("ai_text_model", "qwen2.5:3b-instruct"),
-            ai_vision_model=data.get("ai_vision_model", "llava:7b"),
+            ai_vision_model=data.get("ai_vision_model", "moondream"),
         )
 
     def save(self, path: Path | None = None) -> None:
@@ -83,4 +87,3 @@ class AppConfig:
             ),
             encoding="utf-8",
         )
-
