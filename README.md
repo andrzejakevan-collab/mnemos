@@ -59,6 +59,11 @@ Raccourcis créés :
 .venv/bin/python -m tridossier search-ui
 ```
 
+> **Linux** : l'interface de recherche (`search-ui`) utilise `tkinter`, absent de
+> certaines installations Python. Si elle ne démarre pas, installe le paquet système
+> correspondant, par exemple `sudo apt install python3-tk` (Debian/Ubuntu).
+> Les dépendances Python sont déclarées uniquement dans `pyproject.toml`.
+
 ## Commandes utiles
 
 ```bash
