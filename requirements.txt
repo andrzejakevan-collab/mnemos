@@ -1,5 +1,0 @@
-pypdf
-python-docx
-Pillow
-requests
-watchdog
